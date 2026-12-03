@@ -1,4 +1,4 @@
-const PUBLIC_API_BASE = "https://<YOUR-TUNNEL-URL>/api";
+const PUBLIC_API_BASE = "https://3gn0lqd9-5000.jpe1.devtunnels.ms/api"; // Replace with your public API tunnel URL
 const isLocal = ["127.0.0.1", "localhost"].includes(window.location.hostname);
 const API_BASE = isLocal ? "http://127.0.0.1:5000/api" : PUBLIC_API_BASE;
 
