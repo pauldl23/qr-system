@@ -1,5 +1,7 @@
 """Flask Validation & Redemption API for the Identity-Bound Viva x Robust promo."""
 
+import json
+import os
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,13 +22,24 @@ redeem_lock = threading.Lock()
 
 def get_worksheet():
     """Authenticate with Google Sheets and return the Users worksheet."""
-    if not CREDENTIALS_PATH.exists():
-        raise FileNotFoundError(
-            f"Service account credentials not found at {CREDENTIALS_PATH}."
-        )
-    client = gspread.service_account(filename=str(CREDENTIALS_PATH))
+    credentials_json = os.environ.get("GOOGLE_CREDENTIALS_JSON", "").strip()
+    if credentials_json:
+        creds_dict = json.loads(credentials_json)
+        client = gspread.service_account_from_dict(creds_dict)
+    else:
+        if not CREDENTIALS_PATH.exists():
+            raise FileNotFoundError(
+                f"Service account credentials not found at {CREDENTIALS_PATH}."
+            )
+        client = gspread.service_account(filename=str(CREDENTIALS_PATH))
     spreadsheet = client.open(SPREADSHEET_NAME)
     return spreadsheet.worksheet(WORKSHEET_NAME)
+
+
+@app.get("/api/health")
+def health_check():
+    """Report that the API process is responsive."""
+    return jsonify({"status": "ok"}), 200
 
 
 @app.get("/api/check")
@@ -154,4 +167,6 @@ def redeem_token():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    debug = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
+    app.run(host="0.0.0.0", port=port, debug=debug)

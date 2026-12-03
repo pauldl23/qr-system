@@ -33,7 +33,7 @@ An identity-bound, single-use QR voucher redemption system structured for **GitH
    ```
 2. **Configure URLs:**
    - Set `GITHUB_PAGES_URL` in `backend/generate_qrs.py`.
-   - Set `API_BASE` in `app.js`.
+   - Set `PUBLIC_API_BASE` in `app.js`.
 3. **Generate QR codes for pre-assigned users:**
    ```bash
    python backend/generate_qrs.py
@@ -44,18 +44,21 @@ An identity-bound, single-use QR voucher redemption system structured for **GitH
    python backend/app.py
    ```
 
-## Mobile Phone QR Testing (VS Code Port Forwarding + GitHub Pages)
+## 24/7 Cloud Deployment Guide (Render + GitHub Pages)
 
-1. **Start the local backend and frontend servers:**
-   ```bash
-   python run.py
-   ```
-   This starts the Flask API on port `5000` and a local static server on port `5500` (`http://127.0.0.1:5500/index.html?token=RBST-XXXXXXXX`).
-2. **Forward port `5000` over HTTPS:**
-   - In VS Code, open the **Ports** tab (`Ctrl + ~` → **Ports** → **Forward a Port** → `5000`), then right-click the forwarded port and set **Port Visibility > Public**.
-   - As a terminal fallback, run:
-     ```bash
-     ssh -p 443 -R0:127.0.0.1:5000 a.pinggy.io
-     ```
-3. **Update `PUBLIC_API_BASE` in `app.js` and push to `main`:**
-   Paste the resulting `https://.../api` URL into `PUBLIC_API_BASE` in `app.js` and push to `main` so GitHub Pages (`https://pauldl23.github.io/qr-system/`) updates before scanning any PNG in `backend/generated_qrs/`.
+1. **Deploy the backend to Render:**
+   - Push this repository to GitHub, then sign in to [Render](https://render.com/).
+   - Choose **New > Blueprint**, connect `pauldl23/qr-system`, and deploy the detected `render.yaml`. The blueprint configures a free Python web service with `backend/` as its root directory.
+2. **Add the private Google service-account credentials:**
+   - In Render, open the new service and go to **Environment**.
+   - Open `backend/credentials.json` on your own computer and copy its complete contents into the `GOOGLE_CREDENTIALS_JSON` environment variable. Save the changes to trigger a deploy.
+   - Keep this JSON private: do not commit it, paste it into GitHub, or include it in logs. The local credentials file is gitignored; local development and `backend/generate_qrs.py` can continue using it.
+3. **Set the deployed API URL in the frontend:**
+   - Copy the service's public `https://<service-name>.onrender.com` URL from Render and add `/api` to the end.
+   - Replace the placeholder value of `PUBLIC_API_BASE` near the top of `app.js` with that full URL, for example `https://my-voucher-api.onrender.com/api`.
+   - Commit and push the change to `main`.
+4. **Enable GitHub Pages:**
+   - In the GitHub repository, open **Settings > Pages**, choose deployment from the `main` branch and the repository root, and save.
+   - Once published, the frontend at `https://pauldl23.github.io/qr-system/` calls the Render API. Check `https://<service-name>.onrender.com/api/health` for `{"status":"ok"}`.
+
+The backend and frontend are hosted remotely, so a local computer and SSH tunnel are not needed to serve voucher scans. Render's free web services may spin down after inactivity and take time to wake on the next request; choose an always-on paid instance if uninterrupted warm availability is required.

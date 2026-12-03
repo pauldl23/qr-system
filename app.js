@@ -1,4 +1,4 @@
-const PUBLIC_API_BASE = "https://3gn0lqd9-5000.jpe1.devtunnels.ms/api"; // Replace with your public API tunnel URL
+const PUBLIC_API_BASE = "https://<YOUR-RENDER-APP>.onrender.com/api";
 const isLocal = ["127.0.0.1", "localhost"].includes(window.location.hostname);
 const API_BASE = isLocal ? "http://127.0.0.1:5000/api" : PUBLIC_API_BASE;
 
@@ -48,27 +48,24 @@ async function init() {
     return;
   }
 
-  if (!isLocal && API_BASE.includes("<YOUR-TUNNEL-URL>")) {
+  if (!isLocal && API_BASE.includes("<YOUR-RENDER-APP>")) {
     showBlocked(
-      "Public API tunnel URL is not set. Forward port 5000, paste the HTTPS URL into PUBLIC_API_BASE in app.js, and push to GitHub."
+      "Cloud API URL is not configured yet. Deploy backend/ to Render, paste the .onrender.com/api URL into PUBLIC_API_BASE in app.js, and push to GitHub."
     );
     return;
   }
 
   try {
-    const res = await fetch(`${API_BASE}/check?token=${encodeURIComponent(token)}`, {
-      headers: {
-        "X-Tunnel-Skip-AntiPhishing-Page": "true",
-        "Bypass-Tunnel-Reminder": "true",
-      },
-    });
+    const res = await fetch(
+      `${API_BASE}/check?token=${encodeURIComponent(token)}`
+    );
     const rawText = await res.text();
     let data;
     try {
       data = JSON.parse(rawText);
     } catch {
       showBlocked(
-        `Server error (HTTP ${res.status}). Ensure backend/app.py and your HTTPS tunnel are running.`
+        `Server error (HTTP ${res.status}). The cloud API may be starting up; please retry shortly.`
       );
       return;
     }
@@ -104,8 +101,6 @@ async function init() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "X-Tunnel-Skip-AntiPhishing-Page": "true",
-          "Bypass-Tunnel-Reminder": "true",
         },
         body: JSON.stringify({ token, email }),
       });
@@ -115,7 +110,7 @@ async function init() {
         data = JSON.parse(rawText);
       } catch {
         showInlineError(
-          `Server error (HTTP ${res.status}). Ensure backend/app.py and your HTTPS tunnel are running.`
+          `Server error (HTTP ${res.status}). The cloud API may be starting up; please retry shortly.`
         );
         submitBtn.disabled = false;
         submitBtn.textContent = "Unlock My Voucher";
