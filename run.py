@@ -18,7 +18,7 @@ def main() -> None:
     )
 
     print("Backend API running at: http://127.0.0.1:5000")
-    print("Frontend running at:    http://127.0.0.1:5500/frontend/index.html")
+    print("Frontend running at:    http://127.0.0.1:5500/index.html")
     print("Press Ctrl+C to stop both servers.")
 
     try:
