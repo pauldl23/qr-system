@@ -9,7 +9,7 @@ import qrcode
 
 SPREADSHEET_NAME = "Viva_Robust_Promo"
 WORKSHEET_NAME = "Users"
-GITHUB_PAGES_URL = "https://<YOUR-USERNAME>.github.io/viva-robust-qr/"
+GITHUB_PAGES_URL = "https://pauldl23.github.io/qr-system/"
 
 BASE_DIR = Path(__file__).resolve().parent
 CREDENTIALS_PATH = BASE_DIR / "credentials.json"
