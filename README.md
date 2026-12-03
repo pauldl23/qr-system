@@ -43,3 +43,19 @@ An identity-bound, single-use QR voucher redemption system structured for **GitH
    ```bash
    python backend/app.py
    ```
+
+## Mobile Phone QR Testing (VS Code Port Forwarding + GitHub Pages)
+
+1. **Start the local backend and frontend servers:**
+   ```bash
+   python run.py
+   ```
+   This starts the Flask API on port `5000` and a local static server on port `5500` (`http://127.0.0.1:5500/index.html?token=RBST-XXXXXXXX`).
+2. **Forward port `5000` over HTTPS:**
+   - In VS Code, open the **Ports** tab (`Ctrl + ~` → **Ports** → **Forward a Port** → `5000`), then right-click the forwarded port and set **Port Visibility > Public**.
+   - As a terminal fallback, run:
+     ```bash
+     ssh -p 443 -R0:127.0.0.1:5000 a.pinggy.io
+     ```
+3. **Update `PUBLIC_API_BASE` in `app.js` and push to `main`:**
+   Paste the resulting `https://.../api` URL into `PUBLIC_API_BASE` in `app.js` and push to `main` so GitHub Pages (`https://pauldl23.github.io/qr-system/`) updates before scanning any PNG in `backend/generated_qrs/`.

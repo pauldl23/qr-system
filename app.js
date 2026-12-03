@@ -1,4 +1,6 @@
-const API_BASE = "https://<YOUR-API-URL>/api";
+const PUBLIC_API_BASE = "https://<YOUR-TUNNEL-URL>/api";
+const isLocal = ["127.0.0.1", "localhost"].includes(window.location.hostname);
+const API_BASE = isLocal ? "http://127.0.0.1:5000/api" : PUBLIC_API_BASE;
 
 const loadingView = document.getElementById("loading-view");
 const formView = document.getElementById("form-view");
@@ -46,9 +48,30 @@ async function init() {
     return;
   }
 
+  if (!isLocal && API_BASE.includes("<YOUR-TUNNEL-URL>")) {
+    showBlocked(
+      "Public API tunnel URL is not set. Forward port 5000, paste the HTTPS URL into PUBLIC_API_BASE in app.js, and push to GitHub."
+    );
+    return;
+  }
+
   try {
-    const res = await fetch(`${API_BASE}/check?token=${encodeURIComponent(token)}`);
-    const data = await res.json();
+    const res = await fetch(`${API_BASE}/check?token=${encodeURIComponent(token)}`, {
+      headers: {
+        "X-Tunnel-Skip-AntiPhishing-Page": "true",
+        "Bypass-Tunnel-Reminder": "true",
+      },
+    });
+    const rawText = await res.text();
+    let data;
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      showBlocked(
+        `Server error (HTTP ${res.status}). Ensure backend/app.py and your HTTPS tunnel are running.`
+      );
+      return;
+    }
 
     if (!res.ok || !data.valid) {
       showBlocked(data.message || "This QR code is invalid or already redeemed.");
@@ -79,10 +102,25 @@ async function init() {
     try {
       const res = await fetch(`${API_BASE}/redeem`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-Tunnel-Skip-AntiPhishing-Page": "true",
+          "Bypass-Tunnel-Reminder": "true",
+        },
         body: JSON.stringify({ token, email }),
       });
-      const data = await res.json();
+      const rawText = await res.text();
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        showInlineError(
+          `Server error (HTTP ${res.status}). Ensure backend/app.py and your HTTPS tunnel are running.`
+        );
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Unlock My Voucher";
+        return;
+      }
 
       if (res.status === 403) {
         showInlineError(
