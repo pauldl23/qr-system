@@ -1,4 +1,4 @@
-const PUBLIC_API_BASE = "https://<YOUR-RENDER-APP>.onrender.com/api";
+const PUBLIC_API_BASE = "https://qr-system-4wtf.onrender.com/api";
 const isLocal = ["127.0.0.1", "localhost"].includes(window.location.hostname);
 const API_BASE = isLocal ? "http://127.0.0.1:5000/api" : PUBLIC_API_BASE;
 
