@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Viva &times; Robust &mdash; Voucher Redemption</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="brand-header">
+      <div class="brand-badge">VIVA &times; ROBUST</div>
+      <h1>Exclusive Voucher Claim</h1>
+    </header>
+
+    <!-- 1. Loading View -->
+    <section id="loading-view" class="card">
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="status-text">Verifying your QR code...</p>
+    </section>
+
+    <!-- 2. Verification Form View -->
+    <section id="form-view" class="card hidden">
+      <h2 id="welcome-heading">Welcome!</h2>
+      <p class="subtitle">
+        Enter your registered email address to verify your identity and unlock your single-use voucher.
+      </p>
+
+      <form id="redeem-form" novalidate>
+        <div class="form-group">
+          <label for="email-input">Registered Email Address</label>
+          <input
+            type="email"
+            id="email-input"
+            name="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+            required
+          />
+          <p id="inline-error" class="inline-error hidden" role="alert"></p>
+        </div>
+
+        <button type="submit" id="submit-btn" class="btn-primary">
+          Unlock My Voucher
+        </button>
+      </form>
+    </section>
+
+    <!-- 3. Success View -->
+    <section id="success-view" class="card hidden">
+      <div class="icon-circle success-icon" aria-hidden="true">&#10003;</div>
+      <h2>Voucher Unlocked!</h2>
+      <p class="subtitle">Present or enter this code at checkout:</p>
+
+      <div class="voucher-box">
+        <span id="voucher-code" class="voucher-code"></span>
+        <button type="button" id="copy-btn" class="btn-secondary">Copy</button>
+      </div>
+
+      <p class="deactivated-note">
+        This QR link is now permanently deactivated and cannot be used again.
+      </p>
+    </section>
+
+    <!-- 4. Blocked / Error View -->
+    <section id="error-view" class="card hidden">
+      <div class="icon-circle error-icon" aria-hidden="true">!</div>
+      <h2>Unable to Redeem</h2>
+      <p id="error-message" class="subtitle"></p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
